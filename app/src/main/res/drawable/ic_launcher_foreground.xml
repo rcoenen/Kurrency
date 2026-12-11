@@ -4,7 +4,28 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Left vertical stem of the emerald exchange-arrow K -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M34,30h9v21l20,-21h12L53,53l23,25H64L43,55v23h-9V30z" />
+        android:fillColor="#10B981"
+        android:pathData="M31,30h9.5v48H31z" />
+    <!-- Upper-right diagonal arrow (↗) -->
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M42.5,54 L63,33.5 L63,45 L71,45 L71,30 L56,30 L56,37.5 L67.5,37.5 L42.5,54 Z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M44,54 L67,33"
+        android:strokeWidth="8.5"
+        android:strokeColor="#10B981"
+        android:strokeLineCap="butt" />
+    <!-- Lower-right diagonal arrow (↘) -->
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M56,78 L71,78 L71,63 L63,63 L63,74.5 L42.5,54 L67.5,70.5 L56,70.5 Z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M44,54 L67,75"
+        android:strokeWidth="8.5"
+        android:strokeColor="#10B981"
+        android:strokeLineCap="butt" />
 </vector>
