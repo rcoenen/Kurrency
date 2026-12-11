@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_primary">#262626</color>
+    <color name="bg_surface">#262626</color>
+    <color name="bg_surface_alt">#333333</color>
+    <color name="bg_row_active">#2F2F2F</color>
+    <color name="bg_keypad">#2A2A2A</color>
+    <color name="bg_key_digit">#666666</color>
+    <color name="bg_key_op">#F59223</color>
+    <color name="bg_key_op_active">#FFAD4D</color>
+    <color name="bg_key_action">#464646</color>
+    <color name="bg_key_equals">#F59223</color>
+
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#BDBDBD</color>
+    <color name="text_on_accent">#FFFFFF</color>
+    <color name="text_op">#FFFFFF</color>
+    <color name="accent">#F59223</color>
+    <color name="divider">#3A3A3A</color>
+    <color name="ripple">#33FFFFFF</color>
+
+    <color name="status_fresh">#2ECC71</color>
+    <color name="status_stale">#F59223</color>
+    <color name="status_offline">#F87171</color>
+    <color name="badge_own_rate">#2ECC71</color>
+    <color name="star_active">#F59223</color>
+    <color name="ic_launcher_bg">#F59223</color>
+</resources>
