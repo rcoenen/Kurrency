@@ -5,7 +5,7 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-val appVersionName = "1.1.0" // x-release-please-version
+val appVersionName = "1.2.0" // x-release-please-version
 val appVersionCode = appVersionName
     .substringBefore("-")
     .split(".")
