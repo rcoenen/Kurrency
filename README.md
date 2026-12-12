@@ -10,22 +10,15 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rcoenen/Kurrency/releases/latest">
-    <img src="https://img.shields.io/github/v/release/rcoenen/Kurrency?sort=semver&display_name=tag&style=for-the-badge&label=download%20apk&color=10B981" alt="Download APK" />
-  </a>
-  <a href="https://github.com/rcoenen/Kurrency/releases">
-    <img src="https://img.shields.io/github/downloads/rcoenen/Kurrency/total?style=for-the-badge&label=downloads&color=1E293B" alt="Downloads" />
-  </a>
-  <a href="https://github.com/rcoenen/Kurrency/actions/workflows/ci.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/rcoenen/Kurrency/ci.yml?branch=main&style=for-the-badge&label=build" alt="Build Status" />
-  </a>
-  <a href="LICENSE">
-    <img src="https://img.shields.io/github/license/rcoenen/Kurrency?style=for-the-badge&label=license&color=10B981" alt="MIT License" />
-  </a>
+  <a href="https://github.com/rcoenen/Kurrency/releases/latest"><img src="https://img.shields.io/github/v/release/rcoenen/Kurrency?sort=semver&display_name=tag&style=for-the-badge&label=download%20apk&color=10B981" alt="Download APK" /></a>&nbsp;
+  <a href="https://github.com/rcoenen/Kurrency/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/rcoenen/Kurrency/ci.yml?branch=main&style=for-the-badge&label=build" alt="Build Status" /></a>&nbsp;
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/rcoenen/Kurrency?style=for-the-badge&label=license&color=10B981" alt="MIT License" /></a>
 </p>
 
+---
+
 <p align="center">
-  <img src="assets/kurrency-screenshot.png" alt="Kurrency Android Screenshot" width="290" />
+  <img src="assets/kurrency-thb-eur.png" alt="Kurrency Android Screenshot" width="290" />
 </p>
 
 ---
