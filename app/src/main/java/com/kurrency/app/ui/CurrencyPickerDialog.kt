@@ -43,6 +43,7 @@ class CurrencyPickerDialog(
             (dm.widthPixels * 0.92).toInt(),
             (dm.heightPixels * 0.78).toInt()
         )
+        @Suppress("DEPRECATION")
         dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
 
         binding.tvPickerTitle.text = title
