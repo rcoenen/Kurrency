@@ -24,6 +24,10 @@
   </a>
 </p>
 
+<p align="center">
+  <img src="assets/kurrency-screenshot.png" alt="Kurrency Android Screenshot" width="290" />
+</p>
+
 ---
 
 ## Why Kurrency?
