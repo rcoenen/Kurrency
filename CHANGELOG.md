@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.2.1](https://github.com/rcoenen/Kurrency/compare/v1.2.0...v1.2.1) (2026-12-12)
+
+
+### Documentation
+
+* add live app screenshot to GitHub landing page ([1773e48](https://github.com/rcoenen/Kurrency/commit/1773e4836c3eb094b4ac625912fc79a8ce40509a))
+* fix README badge spacing and bust screenshot cache ([34b755a](https://github.com/rcoenen/Kurrency/commit/34b755a0c5336eca992a8f989de69a41329e2ce1))
+* replace README screenshot with clean status bar ([f6e69f9](https://github.com/rcoenen/Kurrency/commit/f6e69f92d9e2bfaa63a230763ba445d84a8a57e5))
+* update README screenshot to 1,000 THB to EUR conversion ([e6cfd3c](https://github.com/rcoenen/Kurrency/commit/e6cfd3cb75ceb520ff5e51e8d13d5ff4b634211e))
+
 ## [1.2.0](https://github.com/rcoenen/Kurrency/compare/v1.1.0...v1.2.0) (2026-12-12)
 
 
