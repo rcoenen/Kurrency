@@ -35,5 +35,5 @@
     <string name="cancel">Cancel</string>
     <string name="delete">Delete</string>
     <string name="close">Close</string>
-    <string name="attribution">Rates by ExchangeRate-API (open.er-api.com), Coinbase &amp; ECB (Frankfurter). 100% free &amp; ad-free.</string>
+    <string name="attribution" formatted="false">Rates by ExchangeRate-API (open.er-api.com), Coinbase &amp; ECB (Frankfurter). 100% free &amp; ad-free.</string>
 </resources>

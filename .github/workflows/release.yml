@@ -1,0 +1,104 @@
+name: release
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Existing tag whose GitHub Release should receive the signed APK.
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag whose GitHub Release should receive the signed APK.
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Restore signing config
+        env:
+          KEYSTORE_B64: ${{ secrets.KURRENCY_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.KURRENCY_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KURRENCY_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KURRENCY_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "KURRENCY_KEYSTORE_BASE64 secret is not set; cannot sign release APK." >&2
+            exit 1
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > kurrency-release.jks
+          cat > keystore.properties <<EOF
+          storeFile=kurrency-release.jks
+          storePassword=$STORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          EOF
+
+      - name: Run checks and unit tests
+        run: ./gradlew check --no-daemon
+
+      - name: Assemble signed release APK
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Verify APK signature and compute SHA-256
+        run: |
+          APK="app/build/outputs/apk/release/Kurrency-release.apk"
+          APKSIGNER=$(ls -1 "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          "$APKSIGNER" verify --print-certs "$APK"
+          (cd app/build/outputs/apk/release && sha256sum Kurrency-release.apk > Kurrency-release.apk.sha256)
+          cat app/build/outputs/apk/release/Kurrency-release.apk.sha256
+
+      - name: Shred signing material
+        if: always()
+        run: rm -f kurrency-release.jks keystore.properties
+
+      - name: Attach APK and checksum to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          gh release upload "$TAG" \
+            app/build/outputs/apk/release/Kurrency-release.apk \
+            app/build/outputs/apk/release/Kurrency-release.apk.sha256 \
+            --clobber
+
+      - name: Prepend sideload note to release body
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          BODY=$(gh release view "$TAG" --json body -q .body)
+          if echo "$BODY" | grep -q '<!-- sideload-note -->'; then
+            echo "Sideload note already present."
+            exit 0
+          fi
+          SHA=$(cat app/build/outputs/apk/release/Kurrency-release.apk.sha256)
+          NEW_BODY=$(cat <<EOF
+          <!-- sideload-note -->
+          **Direct sideload APK.** Android will prompt to allow installing from an unknown source — that is normal for apps distributed outside Google Play. For automatic updates, add this repository in [Obtainium](https://obtainium.imranr.dev/).
+
+          \`\`\`
+          $SHA
+          \`\`\`
+
+          $BODY
+          EOF
+          )
+          gh release edit "$TAG" --notes "$NEW_BODY"
