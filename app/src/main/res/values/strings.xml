@@ -35,5 +35,10 @@
     <string name="cancel">Cancel</string>
     <string name="delete">Delete</string>
     <string name="close">Close</string>
+    <string name="update_available">Update v%1$s available</string>
+    <string name="update_action">Update</string>
+    <string name="app_updates">App Updates</string>
+    <string name="up_to_date">Up to date (v%1$s)</string>
+    <string name="checking_updates">Checking…</string>
     <string name="attribution" formatted="false">Rates by ExchangeRate-API (open.er-api.com), Coinbase &amp; ECB (Frankfurter). 100% free &amp; ad-free.</string>
 </resources>

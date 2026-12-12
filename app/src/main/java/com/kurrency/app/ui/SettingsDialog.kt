@@ -2,6 +2,10 @@ package com.kurrency.app.ui
 
 import android.app.Dialog
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -9,10 +13,15 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import com.kurrency.app.BuildConfig
 import com.kurrency.app.R
 import com.kurrency.app.data.RateSource
 import com.kurrency.app.data.RatesRepository
 import com.kurrency.app.databinding.DialogSettingsBinding
+import com.kurrency.app.update.UpdateCache
+import com.kurrency.app.update.UpdateChecker
+import com.kurrency.app.update.UpdateStatus
+import java.util.concurrent.Executors
 
 class SettingsDialog(
     private val context: Context,
@@ -24,6 +33,10 @@ class SettingsDialog(
     private val latencyViews = mutableMapOf<RateSource, TextView>()
     private var advancedExpanded = false
     private var hasPinged = false
+    private var availableUrl: String? = null
+    private val updateCache = UpdateCache(context)
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val updateExecutor = Executors.newSingleThreadExecutor()
 
     fun show() {
         val dialog = Dialog(context, R.style.Theme_Kurrency_Dialog)
@@ -50,6 +63,16 @@ class SettingsDialog(
             onOpenOwnRates()
         }
 
+        showCachedUpdateStatus(binding)
+        binding.rowAppUpdates.setOnClickListener {
+            val url = availableUrl
+            if (url != null) {
+                openUrl(url)
+            } else {
+                checkForUpdates(binding)
+            }
+        }
+
         updateAdvancedHeader(binding, state.selectedSource)
         binding.rowAdvancedToggle.setOnClickListener {
             advancedExpanded = !advancedExpanded
@@ -68,7 +91,61 @@ class SettingsDialog(
             runLatencyCheck(binding)
         }
 
+        dialog.setOnDismissListener { updateExecutor.shutdown() }
         dialog.show()
+    }
+
+    private fun showCachedUpdateStatus(binding: DialogSettingsBinding) {
+        val latest = updateCache.latest()
+        val url = updateCache.url()
+        if (latest != null && url != null && UpdateChecker.compare(latest, BuildConfig.VERSION_NAME) > 0) {
+            availableUrl = url
+            binding.tvUpdateStatus.text = "v$latest ›"
+            binding.tvUpdateStatus.setTextColor(ContextCompat.getColor(context, R.color.accent))
+        } else {
+            availableUrl = null
+            binding.tvUpdateStatus.text = context.getString(R.string.up_to_date, BuildConfig.VERSION_NAME)
+            binding.tvUpdateStatus.setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
+        }
+    }
+
+    private fun checkForUpdates(binding: DialogSettingsBinding) {
+        binding.tvUpdateStatus.text = context.getString(R.string.checking_updates)
+        binding.tvUpdateStatus.setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
+        updateExecutor.execute {
+            val status = UpdateChecker.fetch(BuildConfig.VERSION_NAME)
+            when (status) {
+                is UpdateStatus.Available -> updateCache.remember(status.version, status.url)
+                is UpdateStatus.Current -> updateCache.touch()
+                is UpdateStatus.Unknown -> Unit
+            }
+            mainHandler.post {
+                when (status) {
+                    is UpdateStatus.Available -> {
+                        availableUrl = status.url
+                        binding.tvUpdateStatus.text = "v${status.version} ›"
+                        binding.tvUpdateStatus.setTextColor(ContextCompat.getColor(context, R.color.accent))
+                    }
+                    is UpdateStatus.Current -> {
+                        availableUrl = null
+                        binding.tvUpdateStatus.text = context.getString(R.string.up_to_date, status.installed)
+                        binding.tvUpdateStatus.setTextColor(ContextCompat.getColor(context, R.color.status_fresh))
+                    }
+                    is UpdateStatus.Unknown -> {
+                        availableUrl = null
+                        binding.tvUpdateStatus.text = status.reason
+                        binding.tvUpdateStatus.setTextColor(ContextCompat.getColor(context, R.color.status_offline))
+                    }
+                }
+            }
+        }
+    }
+
+    private fun openUrl(url: String) {
+        try {
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (_: Exception) {
+        }
     }
 
     private fun updateAdvancedHeader(binding: DialogSettingsBinding, source: RateSource) {

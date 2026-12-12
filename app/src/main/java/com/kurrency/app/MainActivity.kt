@@ -3,6 +3,8 @@ package com.kurrency.app
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -30,6 +32,9 @@ import com.kurrency.app.ui.CurrencyPickerDialog
 import com.kurrency.app.ui.FlagIconLoader
 import com.kurrency.app.ui.OwnRatesDialog
 import com.kurrency.app.ui.SettingsDialog
+import com.kurrency.app.update.UpdateCache
+import com.kurrency.app.update.UpdateChecker
+import com.kurrency.app.update.UpdateStatus
 import java.io.File
 import java.util.concurrent.Executors
 
@@ -38,6 +43,8 @@ class MainActivity : ComponentActivity() {
     private lateinit var binding: ActivityMainBinding
     private lateinit var repository: RatesRepository
     private lateinit var engine: ConverterEngine
+    private lateinit var updateCache: UpdateCache
+    private val updateExecutor = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
     private var spinAnim: RotateAnimation? = null
 
@@ -57,6 +64,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         triggerRefresh(force = false)
+        checkUpdateIfStale()
     }
 
     override fun onPause() {
@@ -70,6 +78,7 @@ class MainActivity : ComponentActivity() {
         if (::repository.isInitialized) {
             repository.shutdown()
         }
+        updateExecutor.shutdown()
     }
 
     private fun applySystemBarInsets() {
@@ -81,6 +90,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun initCore() {
+        updateCache = UpdateCache(this)
         val store = AppStateStore(File(filesDir, "kurrency_state.json")) {
             try {
                 assets.open("rates_seed.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
@@ -406,5 +416,46 @@ class MainActivity : ComponentActivity() {
             }
         )
         binding.tvStatus.setTextColor(statusColor)
+    }
+
+    private fun checkUpdateIfStale() {
+        val cachedLatest = updateCache.latest()
+        val cachedUrl = updateCache.url()
+        if (updateCache.isFresh()) {
+            if (cachedLatest != null && cachedUrl != null) {
+                val status = UpdateChecker.evaluate(cachedLatest, cachedUrl, BuildConfig.VERSION_NAME)
+                renderUpdateBanner(status)
+            }
+            return
+        }
+        updateExecutor.execute {
+            val status = UpdateChecker.fetch(BuildConfig.VERSION_NAME)
+            when (status) {
+                is UpdateStatus.Available -> updateCache.remember(status.version, status.url)
+                is UpdateStatus.Current -> updateCache.touch()
+                is UpdateStatus.Unknown -> Unit
+            }
+            mainHandler.post { renderUpdateBanner(status) }
+        }
+    }
+
+    private fun renderUpdateBanner(status: UpdateStatus) {
+        val available = UpdateChecker.visibleBanner(status, updateCache.dismissed())
+        if (available == null) {
+            binding.updateBanner.visibility = View.GONE
+            return
+        }
+        binding.updateBanner.visibility = View.VISIBLE
+        binding.tvUpdateText.text = getString(R.string.update_available, available.version)
+        binding.btnUpdateAction.setOnClickListener {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(available.url)))
+            } catch (_: Exception) {
+            }
+        }
+        binding.btnUpdateDismiss.setOnClickListener {
+            updateCache.dismiss(available.version)
+            binding.updateBanner.visibility = View.GONE
+        }
     }
 }
